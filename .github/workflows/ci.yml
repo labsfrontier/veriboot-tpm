@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: "-D warnings"
+  RUSTDOCFLAGS: "-D warnings"
+
+jobs:
+  rust:
+    name: Rust Workspace (no_std, fmt, clippy, test, doc)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo registry and target
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: Check Rust formatting
+        run: cargo fmt --all -- --check
+
+      - name: Verify strict #![no_std] check for tpm2-core
+        run: cargo check -p tpm2-core --no-default-features
+
+      - name: Verify strict #![no_std] tests for tpm2-core
+        run: cargo test -p tpm2-core --no-default-features
+
+      - name: Run Clippy lints across workspace
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run Rust workspace unit and integration tests
+        run: cargo test --workspace --all-targets
+
+      - name: Run Rust workspace doc tests
+        run: cargo test --workspace --doc
+
+      - name: Build Rust workspace documentation
+        run: cargo doc --workspace --no-deps
+
+  web-console:
+    name: Web Console (5-Tab WAI-ARIA, JS Syntax, Strict CSP & Air-Gap Audit)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run make check-web (JS syntax, 5 tabs, 0 XSS, 0 inline styles, 0 CDNs, DOM ID audit)
+        run: make check-web
+
+  go-e2e:
+    name: Go Control Plane + Live Rust↔Go E2E
+    runs-on: ubuntu-latest
+    needs: [rust, web-console]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry and target
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: Build Rust release engine (veriboot-core)
+        working-directory: rust
+        run: cargo build --release
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+
+      - name: Verify zero external Go dependencies
+        working-directory: go
+        run: |
+          if grep -qE '^\s*require\b' go.mod; then
+            echo "ERROR: External dependencies are not allowed in go/go.mod"
+            exit 1
+          fi
+
+      - name: Check Go formatting (gofmt -s)
+        working-directory: go
+        run: |
+          unformatted=$(gofmt -s -l .)
+          if [ -n "$unformatted" ]; then
+            echo "ERROR: Unformatted Go files:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Run go vet
+        working-directory: go
+        run: go vet ./...
+
+      - name: Run Go race-enabled tests and live Rust↔Go E2E suite
+        working-directory: go
+        env:
+          VERIBOOT_CORE_BIN: ${{ github.workspace }}/rust/target/release/veriboot-core
+        run: go test -race -cover -count=1 -v ./...
+
+      - name: Build static Go binary (veriboot-ctl)
+        working-directory: go
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          mkdir -p bin
+          go build -trimpath -o bin/veriboot-ctl ./cmd/veriboot-ctl
+
+      - name: Smoke test live Fleet Attestation, Challenge Stress & Autonomous Remediation
+        run: |
+          ./go/bin/veriboot-ctl fleet-demo --engine-bin ./rust/target/release/veriboot-core --seed 2026 --stress
+          ./rust/target/release/veriboot-core remediate-demo --seed 2026 --policy CLASSIFIED_TOP_SECRET --fleet-size 16

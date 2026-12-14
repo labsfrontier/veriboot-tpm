@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="VERIBOOT-TPM v2.0 — Silicon-to-Cloud Root-of-Trust, TPM 2.0 PolicyPCR+NV, Post-Quantum ML-KEM-1024 EK, TCG DICE, SEV-SNP/TDX &amp; 16-Node Fleet Remediation Console by LIMITLESS (Barbu Mario-Mihael).">
+  <title>VERIBOOT-TPM v2.0 // SILICON-TO-CLOUD ROOT-OF-TRUST &amp; FLEET ATTESTATION — LIMITLESS</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link visually-hidden" href="#main-heading">Skip to VeriBoot-TPM v2.0 assurance console</a>
+
+  <header class="command-bar">
+    <div class="brand-cluster">
+      <div class="brand-emblem" aria-hidden="true">
+        <svg viewBox="0 0 44 44" width="40" height="40" focusable="false">
+          <rect x="6" y="6" width="32" height="32" rx="6" class="emblem-die"></rect>
+          <polygon points="22,10 32,15 32,26 22,34 12,26 12,15" class="emblem-shield"></polygon>
+          <line x1="22" y1="2" x2="22" y2="6" class="emblem-pin"></line>
+          <line x1="14" y1="2" x2="14" y2="6" class="emblem-pin"></line>
+          <line x1="30" y1="2" x2="30" y2="6" class="emblem-pin"></line>
+          <line x1="22" y1="38" x2="22" y2="42" class="emblem-pin"></line>
+          <line x1="14" y1="38" x2="14" y2="42" class="emblem-pin"></line>
+          <line x1="30" y1="38" x2="30" y2="42" class="emblem-pin"></line>
+          <line x1="2" y1="14" x2="6" y2="14" class="emblem-pin"></line>
+          <line x1="2" y1="22" x2="6" y2="22" class="emblem-pin"></line>
+          <line x1="2" y1="30" x2="6" y2="30" class="emblem-pin"></line>
+          <line x1="38" y1="14" x2="42" y2="14" class="emblem-pin"></line>
+          <line x1="38" y1="22" x2="42" y2="22" class="emblem-pin"></line>
+          <line x1="38" y1="30" x2="42" y2="30" class="emblem-pin"></line>
+          <polyline points="17,22 20.5,25.5 27.5,18" class="emblem-check"></polyline>
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <h1 id="main-heading" class="brand-title" tabindex="-1">VERIBOOT-TPM v2.0 <span class="brand-slash">//</span> SILICON-TO-CLOUD ROOT-OF-TRUST &amp; FLEET ATTESTATION</h1>
+        <div class="brand-meta">
+          <span class="author-badge">LIMITLESS (BARBU MARIO-MIHAEL)</span>
+          <span class="scope-tag scope-tag-cyan">TPM 2.0 #![no_std] &bull; ML-KEM-1024+X25519 &bull; DICE &bull; SEV-SNP/TDX</span>
+          <span class="scope-tag scope-tag-airgap">AIR-GAPPED &bull; STRICT CSP</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-cluster">
+      <div id="health-pill" class="status-pill status-pending" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="health-text">LINKING RUST + GO...</span>
+      </div>
+      <button id="ledger-pill" type="button" class="status-pill status-ledger" aria-label="Verify BLAKE3 and Ed25519 Transparency Ledger">
+        <span class="ledger-glyph" aria-hidden="true">&#9670;</span>
+        <span id="ledger-pill-text">LEDGER &bull; CHECKING</span>
+      </button>
+    </div>
+
+    <nav class="command-controls" aria-label="Attestation, Policy, Remediation, and Dossier Operations">
+      <div class="param-group" role="group" aria-label="Scenario, Policy Profile, Seed, and Replay Parameters">
+        <label class="param-field param-field-select" for="select-scenario">
+          <span class="param-label">SCENARIO (12)</span>
+          <select id="select-scenario" class="param-select">
+            <option value="healthy-measured-boot">healthy-measured-boot</option>
+            <option value="evil-maid-spi-patch">evil-maid-spi-patch</option>
+            <option value="rogue-unsigned-dxe">rogue-unsigned-dxe</option>
+            <option value="dbx-rollback-attack">dbx-rollback-attack</option>
+            <option value="smm-iommu-dma-breach">smm-iommu-dma-breach</option>
+            <option value="eventlog-spoof-desync">eventlog-spoof-desync</option>
+            <option value="pcie-dma-acs-bypass">pcie-dma-acs-bypass</option>
+            <option value="bootguard-profile-downgrade">bootguard-profile-downgrade</option>
+            <option value="cvm-debug-enclave-leak">cvm-debug-enclave-leak</option>
+            <option value="dice-cdi-identity-drift">dice-cdi-identity-drift</option>
+            <option value="fake-aik-mitm-spoof">fake-aik-mitm-spoof</option>
+            <option value="supply-chain-multi-fault">supply-chain-multi-fault</option>
+          </select>
+        </label>
+
+        <label class="param-field param-field-select" for="select-policy">
+          <span class="param-label">POLICY</span>
+          <select id="select-policy" class="param-select param-select-policy">
+            <option value="CLASSIFIED_TOP_SECRET">CLASSIFIED_TOP_SECRET</option>
+            <option value="CONFIDENTIAL_CLOUD">CONFIDENTIAL_CLOUD</option>
+            <option value="STANDARD_ENTERPRISE">STANDARD_ENTERPRISE</option>
+          </select>
+        </label>
+
+        <label class="param-field" for="input-seed">
+          <span class="param-label">SEED</span>
+          <input id="input-seed" class="param-input" type="number" min="1" max="9999999" step="1" value="2026" inputmode="numeric">
+        </label>
+
+        <label class="toggle-chip" for="toggle-stale-nonce">
+          <input id="toggle-stale-nonce" class="toggle-input" type="checkbox">
+          <span class="toggle-track" aria-hidden="true">
+            <span class="toggle-thumb"></span>
+          </span>
+          <span class="toggle-label">SIMULATE STALE NONCE</span>
+        </label>
+      </div>
+
+      <div class="action-group">
+        <button id="btn-attest-fleet" type="button" class="cmd-btn cmd-emerald">
+          <span class="cmd-glyph" aria-hidden="true">&#9654;</span>
+          <span>ATTEST FLEET (16 NODES)</span>
+        </button>
+        <button id="btn-remediate-header" type="button" class="cmd-btn cmd-violet">
+          <span class="cmd-glyph" aria-hidden="true">&#10022;</span>
+          <span>AUTO-REMEDIATE FLEET</span>
+        </button>
+        <button id="btn-attest-scenario" type="button" class="cmd-btn cmd-cyan">
+          <span class="cmd-glyph" aria-hidden="true">&#9889;</span>
+          <span>ATTEST SCENARIO</span>
+        </button>
+        <button id="btn-verify-ledger" type="button" class="cmd-btn cmd-amber">
+          <span class="cmd-glyph" aria-hidden="true">&#10003;</span>
+          <span>VERIFY LEDGER</span>
+        </button>
+        <a id="btn-export-dossier" class="cmd-btn cmd-dossier" href="/api/v1/control/dossier?format=html" target="_blank" rel="noopener noreferrer">
+          <span class="cmd-glyph" aria-hidden="true">&#9776;</span>
+          <span>EXPORT COMPLIANCE DOSSIER</span>
+        </a>
+        <button id="btn-reset" type="button" class="cmd-btn cmd-ghost">
+          <span class="cmd-glyph" aria-hidden="true">&#8634;</span>
+          <span>RESET</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <div id="console-toast" class="console-toast" role="status" aria-live="polite" hidden></div>
+
+  <main id="main-content" class="console-main">
+    <section class="kpi-strip" aria-label="Silicon-to-Cloud Executive KPIs">
+      <article class="kpi-card kpi-emerald">
+        <div class="kpi-label">FLEET ADMITTED</div>
+        <div class="kpi-value-row">
+          <span id="kpi-admitted" class="kpi-value">--</span>
+        </div>
+        <div id="kpi-admitted-sub" class="kpi-sub">16-node multi-zone fleet</div>
+      </article>
+
+      <article class="kpi-card kpi-crimson">
+        <div class="kpi-label">FLEET QUARANTINED</div>
+        <div class="kpi-value-row">
+          <span id="kpi-quarantined" class="kpi-value">--</span>
+        </div>
+        <div id="kpi-quarantined-sub" class="kpi-sub">Zero false admissions</div>
+      </article>
+
+      <article id="kpi-score-card" class="kpi-card kpi-cyan">
+        <div class="kpi-label">ACTIVE SCENARIO SCORE</div>
+        <div class="kpi-value-row">
+          <span id="kpi-score" class="kpi-value">--</span>
+        </div>
+        <div id="kpi-score-sub" class="kpi-sub">Awaiting attestation</div>
+      </article>
+
+      <article id="kpi-quote-card" class="kpi-card kpi-cyan">
+        <div class="kpi-label">TPM QUOTE &amp; PQ-EK</div>
+        <div class="kpi-value-row">
+          <span id="kpi-quote" class="kpi-value kpi-value-sm">--</span>
+        </div>
+        <div id="kpi-quote-sub" class="kpi-sub">ML-KEM-1024 + X25519</div>
+      </article>
+
+      <article id="kpi-unseal-card" class="kpi-card kpi-emerald">
+        <div class="kpi-label">POLICYPCR + NV SEAL</div>
+        <div class="kpi-value-row">
+          <span id="kpi-unseal" class="kpi-value kpi-value-sm">--</span>
+        </div>
+        <div id="kpi-unseal-sub" class="kpi-sub">Compound PolicyPCR+NV</div>
+      </article>
+
+      <article id="kpi-dice-card" class="kpi-card kpi-cyan">
+        <div class="kpi-label">TCG DICE IDENTITY</div>
+        <div class="kpi-value-row">
+          <span id="kpi-dice" class="kpi-value kpi-value-sm">--</span>
+        </div>
+        <div id="kpi-dice-sub" class="kpi-sub">UDS &rarr; CDI_0..2 &rarr; Alias</div>
+      </article>
+
+      <article id="kpi-isolation-card" class="kpi-card kpi-emerald">
+        <div class="kpi-label">EPT / DMAR / CVM</div>
+        <div class="kpi-value-row">
+          <span id="kpi-isolation" class="kpi-value kpi-value-sm">--</span>
+        </div>
+        <div id="kpi-isolation-sub" class="kpi-sub">Isolation, PCIe &amp; TEE</div>
+      </article>
+
+      <article class="kpi-card kpi-amber">
+        <div class="kpi-label">LEDGER ROOT</div>
+        <div class="kpi-value-row">
+          <span id="kpi-ledger-root" class="kpi-value kpi-value-mono">--</span>
+        </div>
+        <div id="kpi-ledger-sub" class="kpi-sub">BLAKE3 RFC 6962 + Ed25519</div>
+      </article>
+    </section>
+
+    <div class="console-grid">
+      <div class="workbench-column">
+        <div class="context-ribbon" role="status" aria-live="polite">
+          <div class="context-left">
+            <span class="context-kicker">INSPECTING HOST / SCENARIO</span>
+            <strong id="context-node" class="context-node">--</strong>
+            <span id="context-zone" class="meta-chip">--</span>
+            <span id="context-scenario" class="meta-chip meta-chip-mono">--</span>
+            <span id="context-policy" class="meta-chip meta-chip-cyan">CLASSIFIED_TOP_SECRET</span>
+          </div>
+          <div class="context-right">
+            <span id="context-verdict" class="verdict-badge verdict-pending">STANDBY</span>
+            <span id="context-attest-id" class="meta-chip meta-chip-mono">att-000000</span>
+          </div>
+        </div>
+
+        <div id="denial-banner" class="denial-banner" hidden>
+          <span class="denial-icon" aria-hidden="true">&#9888;</span>
+          <div class="denial-body">
+            <strong class="denial-title">ZERO-TRUST ADMISSION DENIED — QUARANTINE ENFORCED</strong>
+            <ul id="denial-reasons-list" class="denial-reasons-list"></ul>
+          </div>
+        </div>
+
+        <section class="workbench-shell" aria-label="Silicon-to-Cloud Hardware Assurance Workbench">
+          <div class="tablist-bar" role="tablist" aria-label="Hardware Assurance Views">
+            <button id="tab-boot" type="button" role="tab" aria-selected="true" aria-controls="panel-boot" tabindex="0" class="tab-btn">
+              <span class="tab-index" aria-hidden="true">01</span>
+              <span class="tab-label">BOOT CHAIN &amp; TPM 2.0</span>
+            </button>
+            <button id="tab-fleet" type="button" role="tab" aria-selected="false" aria-controls="panel-fleet" tabindex="-1" class="tab-btn">
+              <span class="tab-index" aria-hidden="true">02</span>
+              <span class="tab-label">CLASSIFIED FLEET (16 NODES) &amp; REMEDIATION</span>
+            </button>
+            <button id="tab-isolation" type="button" role="tab" aria-selected="false" aria-controls="panel-isolation" tabindex="-1" class="tab-btn">
+              <span class="tab-index" aria-hidden="true">03</span>
+              <span class="tab-label">EPT / IOMMU &amp; PCIe DMAR</span>
+            </button>
+            <button id="tab-dice-cvm" type="button" role="tab" aria-selected="false" aria-controls="panel-dice-cvm" tabindex="-1" class="tab-btn">
+              <span class="tab-index" aria-hidden="true">04</span>
+              <span class="tab-label">DICE IDENTITY &amp; CVM ENCLAVE</span>
+            </button>
+            <button id="tab-sbom" type="button" role="tab" aria-selected="false" aria-controls="panel-sbom" tabindex="-1" class="tab-btn">
+              <span class="tab-index" aria-hidden="true">05</span>
+              <span class="tab-label">SBOM &amp; HEX FORENSICS</span>
+            </button>
+          </div>
+
+          <div class="panels-stage">
+            <!-- TAB 1: BOOT CHAIN & TPM 2.0 -->
+            <div id="panel-boot" role="tabpanel" aria-labelledby="tab-boot" tabindex="0">
+              <div class="panel-surface">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">MEASURED BOOT CHAIN, TPM 2.0 QUOTE, PQ-EK &amp; COMPOUND POLICYPCR+NV</h2>
+                    <p id="boot-scenario-desc" class="panel-subtitle">Click any firmware stage in the silicon schematic to inspect Ed25519 signature, anti-rollback SVN, and SHA-256 measurements.</p>
+                  </div>
+                  <div class="legend-strip" aria-label="Stage Verdict Legend">
+                    <span class="legend-item"><span class="legend-swatch swatch-emerald" aria-hidden="true"></span>VERIFIED / UNSEALED</span>
+                    <span class="legend-item"><span class="legend-swatch swatch-cyan" aria-hidden="true"></span>TPM 2.0 / PCR BUS</span>
+                    <span class="legend-item"><span class="legend-swatch swatch-crimson" aria-hidden="true"></span>TAMPERED / LOCKED</span>
+                    <span class="legend-item"><span class="legend-swatch swatch-amber" aria-hidden="true"></span>WARNING / ENTROPY</span>
+                  </div>
+                </div>
+
+                <figure class="svg-figure">
+                  <div class="svg-canvas-frame">
+                    <svg id="svg-boot-chain" class="hud-svg" viewBox="0 0 1000 420" role="img" aria-label="Measured Boot Chain from SecRom through Initramfs into TPM 2.0 PCR bank and compound PolicyPCR plus PolicyNV Key Unseal">
+                      <title>Measured Boot Chain, TPM 2.0 Quote, and PolicyPCR + PolicyNV Verification Diagram</title>
+                    </svg>
+                  </div>
+                  <figcaption id="boot-svg-caption" class="svg-caption">Silicon Root-of-Trust pipeline: 7 UEFI/OS stages extended into SHA-256/SHA-384 PCR[0,1,2,4,7,8,9], gating compound TPM2_PolicyPCR + PolicyNV mission-key unsealing.</figcaption>
+                </figure>
+
+                <!-- v2.0 Hardware Trust Cards: Compound PolicyPCR+NV & Post-Quantum ML-KEM-1024+X25519 EK -->
+                <div class="boot-detail-grid">
+                  <section class="sub-card" aria-labelledby="heading-nv-policy">
+                    <div class="sub-card-head">
+                      <h3 id="heading-nv-policy" class="sub-card-title">COMPOUND POLICYPCR + POLICYNV COUNTERS</h3>
+                      <span id="nv-status-badge" class="pill-tag pill-neutral">STANDBY</span>
+                    </div>
+                    <dl class="kv-grid">
+                      <dt>NV Boot Epoch (0x01400001)</dt>
+                      <dd id="nv-boot-epoch" class="mono-val">--</dd>
+                      <dt>NV Min SVN (0x01400002)</dt>
+                      <dd id="nv-min-svn" class="mono-val">--</dd>
+                      <dt>NV Policy Epoch (0x01400003)</dt>
+                      <dd id="nv-policy-epoch" class="mono-val">--</dd>
+                      <dt>Anti-Rollback Gate</dt>
+                      <dd id="nv-rollback-status" class="mono-val">--</dd>
+                      <dt>Bound NV Index</dt>
+                      <dd id="nv-index-hex" class="mono-val">--</dd>
+                      <dt>Unsealed Key FP</dt>
+                      <dd id="nv-unseal-fp" class="mono-val">--</dd>
+                    </dl>
+                    <div id="nv-detail-box" class="stage-detail-box">Persistent monotonic hardware NV counters survive reboot and block firmware downgrade even with validly signed older binaries.</div>
+                  </section>
+
+                  <section class="sub-card" aria-labelledby="heading-pq-ek">
+                    <div class="sub-card-head">
+                      <h3 id="heading-pq-ek" class="sub-card-title">POST-QUANTUM ML-KEM-1024 + X25519 EK/AIK</h3>
+                      <span id="pq-status-badge" class="pill-tag pill-neutral">STANDBY</span>
+                    </div>
+                    <dl class="kv-grid">
+                      <dt>Hybrid KEM Suite</dt>
+                      <dd id="pq-algorithm" class="mono-val">--</dd>
+                      <dt>EK / CT / X25519 Wire</dt>
+                      <dd id="pq-ek-dims" class="mono-val">--</dd>
+                      <dt>EK Fingerprint</dt>
+                      <dd id="pq-ek-fp" class="mono-val">--</dd>
+                      <dt>Bound AIK Name</dt>
+                      <dd id="pq-aik-name" class="mono-val">--</dd>
+                      <dt>ActivateCredential</dt>
+                      <dd id="pq-challenge-match" class="mono-val">--</dd>
+                      <dt>PQ Session Key Tag</dt>
+                      <dd id="pq-session-tag" class="mono-val">--</dd>
+                    </dl>
+                    <div id="pq-detail-box" class="stage-detail-box">NIST FIPS 203 ML-KEM-1024 + X25519 Dual-PRF MakeCredential/ActivateCredential binds AIK to genuine silicon and provisions post-attestation quantum-safe session keys.</div>
+                  </section>
+                </div>
+
+                <!-- Secure Boot & TCG Event Log Cards -->
+                <div class="boot-detail-grid">
+                  <section class="sub-card" aria-labelledby="heading-stage-inspector">
+                    <div class="sub-card-head">
+                      <h3 id="heading-stage-inspector" class="sub-card-title">FIRMWARE STAGE &amp; SECURE BOOT CHAIN</h3>
+                      <span id="sb-chain-badge" class="pill-tag pill-neutral">CHECKING</span>
+                    </div>
+                    <dl class="kv-grid">
+                      <dt>Platform Key (PK)</dt>
+                      <dd id="sb-pk-id" class="mono-val">--</dd>
+                      <dt>KEK / db / dbx</dt>
+                      <dd id="sb-counts" class="mono-val">--</dd>
+                      <dt>Anti-Rollback Floor</dt>
+                      <dd id="sb-min-svn" class="mono-val">--</dd>
+                      <dt>Flash Padding Entropy</dt>
+                      <dd id="sb-entropy" class="mono-val">--</dd>
+                      <dt>FVH1 Image CRC-32</dt>
+                      <dd id="sb-image-crc" class="mono-val">--</dd>
+                      <dt>Selected Stage</dt>
+                      <dd id="stage-selected-summary" class="mono-val">Click a stage node above</dd>
+                    </dl>
+                    <div id="stage-detail-box" class="stage-detail-box">Select any stage node in the Boot Chain SVG to inspect its GUID, signer key, SVN, declared vs actual SHA-256, and forensic detail.</div>
+                  </section>
+
+                  <section class="sub-card" aria-labelledby="heading-eventlog-card">
+                    <div class="sub-card-head">
+                      <h3 id="heading-eventlog-card" class="sub-card-title">TCG EVENT LOG REPLAY &amp; QUOTE PROOF</h3>
+                      <span id="eventlog-status-badge" class="pill-tag pill-neutral">STANDBY</span>
+                    </div>
+                    <dl class="kv-grid">
+                      <dt>Events Replayed</dt>
+                      <dd id="eventlog-count" class="mono-val">--</dd>
+                      <dt>Dual-Bank Match</dt>
+                      <dd id="eventlog-banks" class="mono-val">--</dd>
+                      <dt>Spoofed Log Flag</dt>
+                      <dd id="eventlog-spoof" class="mono-val">--</dd>
+                      <dt>Mismatched PCRs</dt>
+                      <dd id="eventlog-mismatched" class="mono-val">--</dd>
+                      <dt>Quote Nonce Match</dt>
+                      <dd id="quote-nonce-status" class="mono-val">--</dd>
+                      <dt>PolicyPCR Unseal</dt>
+                      <dd id="policypcr-detail" class="mono-val">--</dd>
+                    </dl>
+                    <div id="eventlog-detail-box" class="stage-detail-box">Awaiting TPM 2.0 quote and TCG_PCR_EVENT2 replay telemetry.</div>
+                  </section>
+                </div>
+
+                <!-- Zero-Trust Policy Evaluation Rule-by-Rule Checklist -->
+                <section class="sub-card" aria-labelledby="heading-policy-eval">
+                  <div class="sub-card-head">
+                    <h3 id="heading-policy-eval" class="sub-card-title">DECLARATIVE ZERO-TRUST POLICY EVALUATION TRACE</h3>
+                    <span id="policy-eval-badge" class="pill-tag pill-neutral">AWAITING POLICY TRACE</span>
+                  </div>
+                  <p id="policy-eval-summary" class="panel-subtitle">Rule-by-rule silicon-to-cloud admission verdict against the active Zero-Trust policy profile.</p>
+                  <ul id="policy-rules-list" class="policy-rules-grid">
+                    <li class="empty-item">Run Fleet or Scenario attestation to evaluate Zero-Trust policy rules.</li>
+                  </ul>
+                </section>
+
+                <!-- PCR[0..9] Golden-vs-Live Dual-Bank Table -->
+                <section class="sub-card" aria-labelledby="pcr-table-caption">
+                  <div class="sub-card-head">
+                    <h3 id="pcr-table-caption" class="sub-card-title">PCR[0..9] GOLDEN-VS-LIVE DUAL-BANK SHA-256 / SHA-384 DIFF</h3>
+                    <span id="pcr-diverged-badge" class="pill-tag pill-neutral">0 DIVERGED</span>
+                  </div>
+                  <div tabindex="0" role="region" aria-labelledby="pcr-table-caption" class="table-wrapper">
+                    <table class="data-table pcr-table">
+                      <caption class="visually-hidden">TPM 2.0 PCR[0..9] Golden Reference vs Live Measured Boot Digests</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">PCR</th>
+                          <th scope="col">TCG Role</th>
+                          <th scope="col">Golden SHA-256</th>
+                          <th scope="col">Live SHA-256</th>
+                          <th scope="col">SHA-384 Bank</th>
+                          <th scope="col">Verdict</th>
+                        </tr>
+                      </thead>
+                      <tbody id="pcr-diff-tbody">
+                        <tr>
+                          <td colspan="6" class="empty-cell">Run Fleet or Scenario attestation to populate PCR[0..9] comparison.</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+
+                <!-- Forensic Findings & Golden Diff -->
+                <section class="sub-card" aria-labelledby="heading-findings-list">
+                  <div class="sub-card-head">
+                    <h3 id="heading-findings-list" class="sub-card-title">FORENSIC AUDIT FINDINGS &amp; GOLDEN BYTE DIFF</h3>
+                    <span id="findings-count-badge" class="pill-tag pill-neutral">0 FINDINGS</span>
+                  </div>
+                  <div id="golden-diff-strip" class="golden-diff-strip" hidden></div>
+                  <ul id="findings-list" class="findings-list">
+                    <li class="empty-item">No forensic findings loaded yet.</li>
+                  </ul>
+                </section>
+              </div>
+            </div>
+
+            <!-- TAB 2: CLASSIFIED FLEET (16 NODES) & REMEDIATION -->
+            <div id="panel-fleet" role="tabpanel" aria-labelledby="tab-fleet" hidden="until-found">
+              <div class="panel-surface">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">CLASSIFIED MULTI-ZONE FLEET (16 NODES) &amp; CLOSED-LOOP AUTO-REMEDIATION</h2>
+                    <p class="panel-subtitle">Inspect all 16 bare-metal enclaves across 4 zones (DC-EAST, DC-WEST, AIRGAP-EU, SAT-OT-EDGE) or execute autonomous closed-loop firmware remediation + PQ session re-provisioning.</p>
+                  </div>
+                  <div class="fleet-header-actions">
+                    <button id="btn-remediate-fleet" type="button" class="cmd-btn cmd-violet">
+                      <span class="cmd-glyph" aria-hidden="true">&#10022;</span>
+                      <span>EXECUTE AUTO-REMEDIATION</span>
+                    </button>
+                    <div class="fleet-filter-group" role="group" aria-label="Filter Fleet Nodes by Verdict">
+                      <button id="fleet-filter-all" type="button" class="filter-btn" aria-pressed="true" data-fleet-filter="ALL">ALL (16)</button>
+                      <button id="fleet-filter-admitted" type="button" class="filter-btn filter-emerald" aria-pressed="false" data-fleet-filter="ADMITTED">ADMITTED</button>
+                      <button id="fleet-filter-quarantined" type="button" class="filter-btn filter-crimson" aria-pressed="false" data-fleet-filter="QUARANTINED">QUARANTINED</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Closed-Loop Before/After Remediation Delta Banner -->
+                <section id="remediation-delta-banner" class="remediation-delta-banner" aria-label="Autonomous Remediation Delta Summary" hidden>
+                  <div class="remediation-delta-head">
+                    <strong id="remediation-run-title" class="remediation-delta-title">CLOSED-LOOP AUTONOMOUS REMEDIATION COMPLETE</strong>
+                    <span id="remediation-run-badge" class="pill-tag pill-emerald">100% VERIFIED</span>
+                  </div>
+                  <div class="remediation-metrics-grid">
+                    <div class="rem-metric">
+                      <span class="fleet-metric-label">ADMITTED DELTA</span>
+                      <strong id="rem-delta-admitted" class="mono-val rem-val-emerald">--</strong>
+                    </div>
+                    <div class="rem-metric">
+                      <span class="fleet-metric-label">QUARANTINED DELTA</span>
+                      <strong id="rem-delta-quarantined" class="mono-val rem-val-emerald">--</strong>
+                    </div>
+                    <div class="rem-metric">
+                      <span class="fleet-metric-label">PQ SESSIONS RE-PROVISIONED</span>
+                      <strong id="rem-delta-pq" class="mono-val rem-val-cyan">--</strong>
+                    </div>
+                    <div class="rem-metric">
+                      <span class="fleet-metric-label">MEAN ASSURANCE</span>
+                      <strong id="rem-delta-score" class="mono-val rem-val-emerald">--</strong>
+                    </div>
+                    <div class="rem-metric">
+                      <span class="fleet-metric-label">DICE &amp; NV POLICY</span>
+                      <strong id="rem-delta-gates" class="mono-val rem-val-emerald">--</strong>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- 4-Zone Rollup Cards -->
+                <div id="fleet-zones-grid" class="zones-grid" aria-label="Multi-Zone Fleet Rollups"></div>
+
+                <div class="fleet-summary-bar">
+                  <div class="fleet-metric">
+                    <span class="fleet-metric-label">FLEET RUN ID</span>
+                    <strong id="fleet-run-id" class="mono-val">--</strong>
+                  </div>
+                  <div class="fleet-metric">
+                    <span class="fleet-metric-label">MEAN ASSURANCE</span>
+                    <strong id="fleet-avg-score" class="mono-val">--</strong>
+                  </div>
+                  <div class="fleet-metric">
+                    <span class="fleet-metric-label">ADMITTED / QUARANTINED</span>
+                    <strong id="fleet-ratio" class="mono-val">--</strong>
+                  </div>
+                  <div class="fleet-metric fleet-metric-wide">
+                    <span class="fleet-metric-label">GOLDEN COMPOSITE SHA-256</span>
+                    <strong id="fleet-golden-hash" class="mono-val">--</strong>
+                  </div>
+                </div>
+
+                <div id="fleet-grid" class="fleet-grid" aria-label="16 Bare-Metal Fleet Nodes"></div>
+
+                <!-- Expandable Per-Node Remediation Action Timeline -->
+                <section id="remediation-timeline-section" class="sub-card" aria-labelledby="heading-remediation-timeline" hidden>
+                  <div class="sub-card-head">
+                    <h3 id="heading-remediation-timeline" class="sub-card-title">AUTONOMOUS REMEDIATION ACTION TIMELINE (PER NODE)</h3>
+                    <span id="remediation-timeline-count" class="pill-tag pill-emerald">0 NODES</span>
+                  </div>
+                  <div id="remediation-timeline-list" class="timeline-accordion"></div>
+                </section>
+              </div>
+            </div>
+
+            <!-- TAB 3: EPT / IOMMU & PCIe DMAR -->
+            <div id="panel-isolation" role="tabpanel" aria-labelledby="tab-isolation" hidden="until-found">
+              <div class="panel-surface">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">STAGE-2 EPT / IOMMU ISOLATION, ACPI DMAR, PCIe ACS &amp; BOOT GUARD</h2>
+                    <p class="panel-subtitle">Static physical address-space proof across 5 hardware privilege domains plus ACPI DMAR remapping, PCIe ACS/Option-ROM bus-master auditing, and Boot Guard Profile-5 fuses.</p>
+                  </div>
+                  <div class="smm-lock-cluster" aria-label="SMM Hardware Lock Bits">
+                    <span id="badge-smm-dlck" class="lock-badge lock-neutral">D_LCK: --</span>
+                    <span id="badge-smm-tseg" class="lock-badge lock-neutral">TSEG: --</span>
+                    <span id="badge-smm-norwx" class="lock-badge lock-neutral">No-RWX: --</span>
+                  </div>
+                </div>
+
+                <figure class="svg-figure">
+                  <div class="svg-canvas-frame">
+                    <svg id="svg-isolation-map" class="hud-svg" viewBox="0 0 1000 420" role="img" aria-label="Physical address space map across SMM SMRAM, Hypervisor, Secure Enclave, OS Kernel, and DMA Device domains">
+                      <title>Stage-2 EPT, IOMMU DMA, and SMM SMRAM Physical Memory Isolation Map</title>
+                    </svg>
+                  </div>
+                  <figcaption id="isolation-svg-caption" class="svg-caption">Rank-aligned physical address map ensuring overlapping frame intervals align vertically across hardware privilege rings with crimson hazard callouts.</figcaption>
+                </figure>
+
+                <!-- Hardware Boot Guard & ACPI DMAR Panel -->
+                <div class="boot-detail-grid">
+                  <section class="sub-card" aria-labelledby="heading-bootguard">
+                    <div class="sub-card-head">
+                      <h3 id="heading-bootguard" class="sub-card-title">HARDWARE BOOT GUARD POLICY &amp; FUSES</h3>
+                      <span id="bg-status-badge" class="pill-tag pill-neutral">STANDBY</span>
+                    </div>
+                    <dl class="kv-grid">
+                      <dt>Enforcement Profile</dt>
+                      <dd id="bg-profile" class="mono-val">--</dd>
+                      <dt>Verified Boot Bit</dt>
+                      <dd id="bg-verified-boot" class="mono-val">--</dd>
+                      <dt>Measured Boot Bit</dt>
+                      <dd id="bg-measured-boot" class="mono-val">--</dd>
+                      <dt>Silicon OTP Fuses</dt>
+                      <dd id="bg-fuses" class="mono-val">--</dd>
+                      <dt>NV Monotonic Epoch</dt>
+                      <dd id="bg-nv-epoch" class="mono-val">--</dd>
+                      <dt>DMAR / PCIe Summary</dt>
+                      <dd id="bg-dmar-summary" class="mono-val">--</dd>
+                    </dl>
+                  </section>
+
+                  <section class="sub-card" aria-labelledby="dmar-table-caption">
+                    <div class="sub-card-head">
+                      <h3 id="dmar-table-caption" class="sub-card-title">ACPI DMAR REMAPPING UNITS</h3>
+                      <span id="dmar-status-badge" class="pill-tag pill-neutral">0 UNITS</span>
+                    </div>
+                    <div tabindex="0" role="region" aria-labelledby="dmar-table-caption" class="table-wrapper">
+                      <table class="data-table">
+                        <caption class="visually-hidden">ACPI DMA Remapping Hardware Units</caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">Unit ID</th>
+                            <th scope="col">DMAR</th>
+                            <th scope="col">IRQ Remap</th>
+                            <th scope="col">Covered PCIe BDFs</th>
+                          </tr>
+                        </thead>
+                        <tbody id="dmar-tbody">
+                          <tr>
+                            <td colspan="4" class="empty-cell">Awaiting ACPI DMAR telemetry.</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+                </div>
+
+                <!-- PCIe Device ACS / Option-ROM / DMA Remapping Table -->
+                <section class="sub-card" aria-labelledby="pcie-table-caption">
+                  <div class="sub-card-head">
+                    <h3 id="pcie-table-caption" class="sub-card-title">PCIe DEVICE ACS, BUS-MASTER DMA, HOTPLUG &amp; OPTION-ROM AUDIT</h3>
+                    <span id="pcie-status-badge" class="pill-tag pill-neutral">0 DEVICES</span>
+                  </div>
+                  <div tabindex="0" role="region" aria-labelledby="pcie-table-caption" class="table-wrapper">
+                    <table class="data-table">
+                      <caption class="visually-hidden">PCIe Endpoints Audited for ACS, IOMMU Mapping, Hotplug Isolation, and Option-ROM Signatures</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">BDF</th>
+                          <th scope="col">Device</th>
+                          <th scope="col">VID:DID</th>
+                          <th scope="col">BME</th>
+                          <th scope="col">ACS</th>
+                          <th scope="col">IOMMU</th>
+                          <th scope="col">Hotplug</th>
+                          <th scope="col">Option-ROM</th>
+                        </tr>
+                      </thead>
+                      <tbody id="pcie-tbody">
+                        <tr>
+                          <td colspan="8" class="empty-cell">Awaiting PCIe topology telemetry.</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+
+                <!-- Combined Isolation + ACPI/PCIe/BootGuard Violations -->
+                <section class="sub-card" aria-labelledby="heading-isolation-violations">
+                  <div class="sub-card-head">
+                    <h3 id="heading-isolation-violations" class="sub-card-title">EPT / IOMMU / ACPI / PCIe / BOOT GUARD VIOLATIONS</h3>
+                    <span id="isolation-violations-badge" class="pill-tag pill-neutral">0 VIOLATIONS</span>
+                  </div>
+                  <ul id="isolation-violations-list" class="findings-list">
+                    <li class="empty-item">Awaiting isolation audit telemetry.</li>
+                  </ul>
+                </section>
+
+                <!-- Physical Memory Domain Mappings Table -->
+                <section class="sub-card" aria-labelledby="isolation-table-caption">
+                  <div class="sub-card-head">
+                    <h3 id="isolation-table-caption" class="sub-card-title">PHYSICAL MEMORY DOMAIN MAPPINGS</h3>
+                    <span id="isolation-regions-badge" class="pill-tag pill-neutral">0 REGIONS</span>
+                  </div>
+                  <div tabindex="0" role="region" aria-labelledby="isolation-table-caption" class="table-wrapper">
+                    <table class="data-table iso-table">
+                      <caption class="visually-hidden">Stage-2 EPT and IOMMU Physical Memory Region Table</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Region Label</th>
+                          <th scope="col">Hardware Domain</th>
+                          <th scope="col">Base Address</th>
+                          <th scope="col">End Address</th>
+                          <th scope="col">Size</th>
+                          <th scope="col">Perms</th>
+                          <th scope="col">DMA</th>
+                          <th scope="col">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody id="isolation-regions-tbody">
+                        <tr>
+                          <td colspan="8" class="empty-cell">Run Fleet or Scenario attestation to inspect physical domain mappings.</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </div>
+            </div>
+
+            <!-- TAB 4: DICE IDENTITY & CVM ENCLAVE -->
+            <div id="panel-dice-cvm" role="tabpanel" aria-labelledby="tab-dice-cvm" hidden="until-found">
+              <div class="panel-surface">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">TCG DICE LAYERED HARDWARE IDENTITY &amp; CONFIDENTIAL VM (SEV-SNP / INTEL TDX)</h2>
+                    <p class="panel-subtitle">Silicon-fused UDS &rarr; DeviceID &rarr; cascading HKDF-SHA256 CDI_0..2 &rarr; Ed25519 Alias Key chain plus Confidential Compute VCEK attestation.</p>
+                  </div>
+                  <div class="smm-lock-cluster">
+                    <span id="dice-status-badge" class="pill-tag pill-neutral">DICE: STANDBY</span>
+                    <span id="cvm-status-badge" class="pill-tag pill-neutral">CVM: STANDBY</span>
+                  </div>
+                </div>
+
+                <figure class="svg-figure">
+                  <div class="svg-canvas-frame">
+                    <svg id="svg-dice-graph" class="hud-svg" viewBox="0 0 1000 420" role="img" aria-label="TCG DICE Layered Identity Graph from silicon UDS through DeviceID, CDI_0, CDI_1, CDI_2 to AliasKey">
+                      <title>TCG DICE Layered Hardware Identity Derivation and Drift Detection Graph</title>
+                    </svg>
+                  </div>
+                  <figcaption id="dice-svg-caption" class="svg-caption">Click any DICE layer node to inspect its Ed25519 certificate signature, live vs golden CDI fingerprint, and Alias Key drift.</figcaption>
+                </figure>
+
+                <div class="boot-detail-grid">
+                  <section class="sub-card" aria-labelledby="heading-dice-meta">
+                    <div class="sub-card-head">
+                      <h3 id="heading-dice-meta" class="sub-card-title">TCG DICE CHAIN CRYPTOGRAPHIC TELEMETRY</h3>
+                      <span id="dice-drifted-badge" class="pill-tag pill-neutral">0 DRIFTED</span>
+                    </div>
+                    <dl class="kv-grid">
+                      <dt>DeviceID Public Key</dt>
+                      <dd id="dice-device-id" class="mono-val">--</dd>
+                      <dt>Leaf AliasKey_2</dt>
+                      <dd id="dice-leaf-alias" class="mono-val">--</dd>
+                      <dt>Leaf CDI_2 Fingerprint</dt>
+                      <dd id="dice-leaf-cdi" class="mono-val">--</dd>
+                      <dt>Layers Verified</dt>
+                      <dd id="dice-layers-count" class="mono-val">--</dd>
+                      <dt>Drifted Layers</dt>
+                      <dd id="dice-drifted-layers" class="mono-val">--</dd>
+                      <dt>Chain Status</dt>
+                      <dd id="dice-chain-error" class="mono-val">--</dd>
+                    </dl>
+                    <div id="dice-layer-detail" class="stage-detail-box">Click any DICE layer (L0-SRTM-PEI, L1-DXE-OPROM-BOOT, L2-KERNEL-INITRAMFS) in the graph above to inspect live vs golden CDI &amp; Alias Key hashes.</div>
+                  </section>
+
+                  <section class="sub-card" aria-labelledby="heading-cvm-report">
+                    <div class="sub-card-head">
+                      <h3 id="heading-cvm-report" class="sub-card-title">CONFIDENTIAL VM ATTESTATION (SEV-SNP / TDX)</h3>
+                      <span id="cvm-arch-badge" class="pill-tag pill-cyan">--</span>
+                    </div>
+                    <dl class="kv-grid">
+                      <dt>Silicon Chip ID</dt>
+                      <dd id="cvm-chip-id" class="mono-val">--</dd>
+                      <dt>VCEK Ed25519 Signature</dt>
+                      <dd id="cvm-vcek-sig" class="mono-val">--</dd>
+                      <dt>Guest DEBUG Policy</dt>
+                      <dd id="cvm-debug-flag" class="mono-val">--</dd>
+                      <dt>TCB SVNs (BL/TEE/uCode)</dt>
+                      <dd id="cvm-tcb-svns" class="mono-val">--</dd>
+                      <dt>SHA-384 Launch Digest</dt>
+                      <dd id="cvm-measurement-status" class="mono-val">--</dd>
+                      <dt>64B Nonce &amp; Policies</dt>
+                      <dd id="cvm-nonce-policies" class="mono-val">--</dd>
+                      <dt>VCEK Public Key</dt>
+                      <dd id="cvm-vcek-pub" class="mono-val">--</dd>
+                      <dt>Observed SHA-384</dt>
+                      <dd id="cvm-launch-hash" class="mono-val">--</dd>
+                    </dl>
+                    <ul id="cvm-violations-list" class="findings-list">
+                      <li class="empty-item">Awaiting Confidential VM attestation telemetry.</li>
+                    </ul>
+                  </section>
+                </div>
+
+                <section class="sub-card" aria-labelledby="dice-table-caption">
+                  <div class="sub-card-head">
+                    <h3 id="dice-table-caption" class="sub-card-title">TCG DICE LAYER CERTIFICATES (L0 &rarr; L1 &rarr; L2)</h3>
+                    <span id="dice-table-badge" class="pill-tag pill-neutral">3 LAYERS</span>
+                  </div>
+                  <div tabindex="0" role="region" aria-labelledby="dice-table-caption" class="table-wrapper">
+                    <table class="data-table">
+                      <caption class="visually-hidden">TCG DICE Layered Identity Certificate Chain and Golden CDI Comparison</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Layer</th>
+                          <th scope="col">SVN</th>
+                          <th scope="col">FW Digest (SHA-256)</th>
+                          <th scope="col">CDI Fingerprint</th>
+                          <th scope="col">AliasKey Pub</th>
+                          <th scope="col">Verdict</th>
+                        </tr>
+                      </thead>
+                      <tbody id="dice-layers-tbody">
+                        <tr>
+                          <td colspan="6" class="empty-cell">Run Fleet or Scenario attestation to inspect DICE layer certificates.</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </div>
+            </div>
+
+            <!-- TAB 5: SBOM & HEX FORENSICS -->
+            <div id="panel-sbom" role="tabpanel" aria-labelledby="tab-sbom" hidden="until-found">
+              <div class="panel-surface">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">SIGNED FIRMWARE SBOM (veriboot-sbom-v2), HEX-DUMP DIFF &amp; CUSTOM SPI AUDIT LAB</h2>
+                    <p class="panel-subtitle">Cryptographically verified firmware bill of materials, side-by-side XOR byte-level forensic hex diffs, and live custom SPI-flash hex image verification.</p>
+                  </div>
+                  <div class="action-group">
+                    <button id="btn-refresh-sbom" type="button" class="cmd-btn cmd-cyan">
+                      <span class="cmd-glyph" aria-hidden="true">&#8635;</span>
+                      <span>FETCH LIVE SBOM</span>
+                    </button>
+                    <button id="btn-download-sbom" type="button" class="cmd-btn cmd-emerald">
+                      <span class="cmd-glyph" aria-hidden="true">&#8681;</span>
+                      <span>DOWNLOAD SBOM JSON</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Signed SBOM Summary + Inventory Table -->
+                <section class="sub-card" aria-labelledby="sbom-table-caption">
+                  <div class="sub-card-head">
+                    <h3 id="sbom-table-caption" class="sub-card-title">SIGNED CANONICAL HARDWARE/FIRMWARE SBOM INVENTORY</h3>
+                    <div class="smm-lock-cluster">
+                      <span id="sbom-schema-badge" class="pill-tag pill-cyan">veriboot-sbom-v2</span>
+                      <span id="sbom-sig-badge" class="pill-tag pill-neutral">SIGNATURE: --</span>
+                    </div>
+                  </div>
+                  <div class="fleet-summary-bar">
+                    <div class="fleet-metric">
+                      <span class="fleet-metric-label">PLATFORM / AUTHOR</span>
+                      <strong id="sbom-platform-author" class="mono-val">--</strong>
+                    </div>
+                    <div class="fleet-metric">
+                      <span class="fleet-metric-label">COMPONENTS (VERIFIED / FAILED)</span>
+                      <strong id="sbom-component-counts" class="mono-val">--</strong>
+                    </div>
+                    <div class="fleet-metric">
+                      <span class="fleet-metric-label">SBOM SIGNER KEY</span>
+                      <strong id="sbom-signer-id" class="mono-val">--</strong>
+                    </div>
+                    <div class="fleet-metric fleet-metric-wide">
+                      <span class="fleet-metric-label">IMAGE BLAKE3 / SHA-256</span>
+                      <strong id="sbom-image-hashes" class="mono-val">--</strong>
+                    </div>
+                  </div>
+                  <div tabindex="0" role="region" aria-labelledby="sbom-table-caption" class="table-wrapper">
+                    <table class="data-table">
+                      <caption class="visually-hidden">Firmware SBOM Component Inventory</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Module</th>
+                          <th scope="col">Stage</th>
+                          <th scope="col">PCR</th>
+                          <th scope="col">SVN</th>
+                          <th scope="col">Size</th>
+                          <th scope="col">SHA-256</th>
+                          <th scope="col">BLAKE3</th>
+                          <th scope="col">Entropy</th>
+                          <th scope="col">Verdict</th>
+                        </tr>
+                      </thead>
+                      <tbody id="sbom-components-tbody">
+                        <tr>
+                          <td colspan="9" class="empty-cell">Select a scenario or click 'FETCH LIVE SBOM' to load signed firmware components.</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+
+                <!-- Forensic Byte-Level Hex-Dump Diff Viewer -->
+                <section class="sub-card" aria-labelledby="heading-hex-diffs">
+                  <div class="sub-card-head">
+                    <h3 id="heading-hex-diffs" class="sub-card-title">FORENSIC BYTE-LEVEL HEX-DUMP DIFF VIEWER (GOLDEN vs OBSERVED vs XOR)</h3>
+                    <span id="hex-diff-badge" class="pill-tag pill-neutral">0 HUNKS</span>
+                  </div>
+                  <div id="hex-diff-container" class="hex-diff-container">
+                    <div class="empty-item">No byte-level SPI-flash mutations detected for the active scenario. Select evil-maid-spi-patch, dbx-rollback-attack, eventlog-spoof-desync, dice-cdi-identity-drift, or supply-chain-multi-fault to inspect side-by-side XOR hex hunks.</div>
+                  </div>
+                </section>
+
+                <!-- Custom SPI-Flash Hex Audit Lab -->
+                <section class="sub-card" aria-labelledby="heading-custom-spi">
+                  <div class="sub-card-head">
+                    <h3 id="heading-custom-spi" class="sub-card-title">CUSTOM SPI-FLASH HEX AUDIT LAB (POST /api/v1/audit/custom-spi)</h3>
+                    <span id="custom-spi-badge" class="pill-tag pill-neutral">READY</span>
+                  </div>
+                  <div class="spi-lab-controls">
+                    <label class="spi-lab-label" for="custom-spi-hex">Hex-encoded SPI-flash firmware image bytes (max 256 KiB, optional 0x prefix or whitespace allowed):</label>
+                    <div class="action-group">
+                      <button id="btn-load-tampered-spi" type="button" class="filter-btn filter-crimson">LOAD TAMPERED FVH1 SAMPLE</button>
+                      <button id="btn-load-entropy-spi" type="button" class="filter-btn filter-amber">LOAD HIGH-ENTROPY SAMPLE</button>
+                      <button id="btn-clear-spi" type="button" class="filter-btn">CLEAR</button>
+                      <button id="btn-audit-custom-spi" type="button" class="cmd-btn cmd-cyan">
+                        <span class="cmd-glyph" aria-hidden="true">&#9889;</span>
+                        <span>AUDIT CUSTOM SPI IMAGE</span>
+                      </button>
+                    </div>
+                  </div>
+                  <textarea id="custom-spi-hex" class="spi-hex-textarea" rows="4" spellcheck="false" placeholder="Paste raw hex SPI-flash volume bytes (e.g. 46564831...) or click a quick-load sample button above..."></textarea>
+                  <div id="custom-spi-result" class="custom-spi-result" hidden>
+                    <div class="fleet-summary-bar">
+                      <div class="fleet-metric">
+                        <span class="fleet-metric-label">VERDICT / DECISION</span>
+                        <strong id="custom-spi-verdict" class="mono-val">--</strong>
+                      </div>
+                      <div class="fleet-metric">
+                        <span class="fleet-metric-label">SCORE / FVH1 HEADER</span>
+                        <strong id="custom-spi-score" class="mono-val">--</strong>
+                      </div>
+                      <div class="fleet-metric">
+                        <span class="fleet-metric-label">DIFF BYTES / BITS</span>
+                        <strong id="custom-spi-diff-stats" class="mono-val">--</strong>
+                      </div>
+                      <div class="fleet-metric">
+                        <span class="fleet-metric-label">BYTES / MAX ENTROPY</span>
+                        <strong id="custom-spi-entropy" class="mono-val">--</strong>
+                      </div>
+                    </div>
+                    <ul id="custom-spi-findings" class="findings-list"></ul>
+                    <div id="custom-spi-hex-diffs" class="hex-diff-container"></div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="side-rail" aria-label="Transparency Ledger and Live Telemetry">
+        <section class="rail-card" aria-labelledby="heading-ledger-card">
+          <div class="rail-card-head">
+            <h2 id="heading-ledger-card" class="rail-title">BLAKE3 / ED25519 TRANSPARENCY LEDGER</h2>
+            <span id="ledger-status-badge" class="pill-tag pill-neutral">CHECKING</span>
+          </div>
+
+          <div class="ledger-checks-grid">
+            <div id="chk-sth-sig" class="check-tile check-neutral">
+              <span class="check-glyph" aria-hidden="true">&#9679;</span>
+              <span>Ed25519 STH</span>
+            </div>
+            <div id="chk-merkle-root" class="check-tile check-neutral">
+              <span class="check-glyph" aria-hidden="true">&#9679;</span>
+              <span>BLAKE3 Root</span>
+            </div>
+            <div id="chk-inclusion" class="check-tile check-neutral">
+              <span class="check-glyph" aria-hidden="true">&#9679;</span>
+              <span>Inclusion</span>
+            </div>
+            <div id="chk-consistency" class="check-tile check-neutral">
+              <span class="check-glyph" aria-hidden="true">&#9679;</span>
+              <span>Consistency</span>
+            </div>
+          </div>
+
+          <dl class="rail-kv">
+            <dt>Tree Size / Checkpoints</dt>
+            <dd id="ledger-tree-meta" class="mono-val">--</dd>
+            <dt>Merkle Root (RFC 6962)</dt>
+            <dd id="ledger-root-full" class="mono-val mono-wrap">--</dd>
+            <dt>Signer Key (Ed25519)</dt>
+            <dd id="ledger-pubkey-full" class="mono-val mono-wrap">--</dd>
+            <dt>Latest STH Signature</dt>
+            <dd id="ledger-sig-short" class="mono-val mono-wrap">--</dd>
+          </dl>
+
+          <div class="rail-subhead">
+            <h3 class="rail-subtitle">RECENT SEALED ATTESTATION LEAVES</h3>
+            <span id="ledger-entries-count" class="meta-chip mono-val">0</span>
+          </div>
+          <ul id="ledger-entries-list" class="ledger-entries-list">
+            <li class="empty-item">No sealed verdicts yet.</li>
+          </ul>
+        </section>
+
+        <section class="rail-card rail-card-sse" aria-labelledby="heading-sse-stream">
+          <div class="rail-card-head">
+            <h2 id="heading-sse-stream" class="rail-title">LIVE ATTESTATION STREAM (SSE)</h2>
+            <span id="sse-status-badge" class="pill-tag pill-amber">CONNECTING</span>
+          </div>
+
+          <div class="sse-filter-bar" role="group" aria-label="Filter Live SSE Telemetry">
+            <button id="sse-filter-all" type="button" class="filter-btn" aria-pressed="true" data-sse-filter="ALL">ALL</button>
+            <button id="sse-filter-attest" type="button" class="filter-btn filter-cyan" aria-pressed="false" data-sse-filter="ATTEST">ATTEST</button>
+            <button id="sse-filter-quarantine" type="button" class="filter-btn filter-crimson" aria-pressed="false" data-sse-filter="QUARANTINE">QUARANTINE</button>
+            <button id="sse-filter-remediate" type="button" class="filter-btn filter-violet" aria-pressed="false" data-sse-filter="REMEDIATE">REMEDIATE</button>
+            <button id="sse-filter-ledger" type="button" class="filter-btn filter-amber" aria-pressed="false" data-sse-filter="LEDGER">LEDGER</button>
+            <button id="btn-clear-sse" type="button" class="filter-btn filter-clear">CLEAR</button>
+          </div>
+
+          <div id="sse-feed" class="sse-feed" role="log" aria-live="polite" aria-relevant="additions" tabindex="0" aria-label="Live Attestation Event Feed">
+            <div class="empty-item">Subscribing to /api/v1/stream...</div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="console-footer">
+    <span>VERIBOOT-TPM v2.0 // Silicon-to-Cloud Root-of-Trust, Post-Quantum EK, TCG DICE, SEV-SNP/TDX &amp; Autonomous Fleet Remediation</span>
+    <span>Author: <strong>LIMITLESS (Barbu Mario-Mihael)</strong> &bull; Rust <code>#![no_std]</code> TPM 2.0 + Pure-Go Control Plane &bull; Zero External Dependencies</span>
+  </footer>
+</body>
+</html>

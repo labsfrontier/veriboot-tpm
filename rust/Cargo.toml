@@ -1,0 +1,64 @@
+[workspace]
+members = [
+    ".",
+    "crates/tpm2-core",
+    "crates/firmware-audit",
+]
+resolver = "2"
+
+[package]
+name = "veriboot-core"
+version = "2.0.0"
+edition = "2021"
+rust-version = "1.85"
+authors = ["LIMITLESS (Barbu Mario-Mihael)"]
+license-file = "../LICENSE"
+publish = false
+description = "Unified Silicon-to-Cloud Measured Boot, TPM 2.0 Quote/DICE/PQ-EK/PolicyNV, Firmware-Audit v2.0, Zero-Trust Policy Engine, Closed-Loop Fleet Remediation, RFC 6962 Ledger, CLI, and Async Axum HTTP/SSE Daemon"
+keywords = [
+    "tpm2",
+    "measured-boot",
+    "attestation",
+    "firmware",
+    "merkle-tree",
+]
+categories = ["command-line-utilities", "cryptography", "hardware-support"]
+
+[dependencies]
+axum = "0.8.9"
+blake3 = "1.8.2"
+chrono = { version = "0.4.45", default-features = false, features = ["clock", "std"] }
+clap = { version = "4.6.6", features = ["derive"] }
+ed25519-dalek = { version = "2.2.0", features = ["zeroize"] }
+firmware-audit = { path = "crates/firmware-audit" }
+futures = "0.3.34"
+hex = "0.4.3"
+rand_chacha = "0.3.1"
+rand_core = { version = "0.6.4", features = ["getrandom"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+subtle = "2.6.1"
+thiserror = "2.0.20"
+tokio = { version = "1.53.1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "signal", "io-util"] }
+tokio-stream = { version = "0.1.19", features = ["sync"] }
+tpm2-core = { path = "crates/tpm2-core" }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["fmt", "env-filter"] }
+zeroize = { version = "1.9.0", features = ["derive"] }
+
+[dev-dependencies]
+http = "1.5.0"
+http-body-util = "0.1.5"
+tempfile = "3.27.0"
+tower = { version = "0.5.3", features = ["util"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"

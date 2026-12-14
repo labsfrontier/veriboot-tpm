@@ -1,0 +1,43 @@
+[package]
+name = "firmware-audit"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+authors = ["LIMITLESS (Barbu Mario-Mihael)"]
+license-file = "../../../LICENSE"
+publish = false
+description = "Pure-Rust defensive UEFI/SPI-flash firmware volume codec, Secure Boot PK/KEK/db/dbx chain-of-trust and anti-rollback auditor, bootkit/tamper forensics engine, and micro-hypervisor EPT/IOMMU memory-domain isolation verifier"
+keywords = [
+    "uefi",
+    "secure-boot",
+    "firmware",
+    "iommu",
+    "measured-boot",
+]
+categories = ["cryptography", "hardware-support", "parser-implementations"]
+
+[dependencies]
+blake3 = "1.8.2"
+crc32fast = "1.5.2"
+ed25519-dalek = { version = "2.2.0", features = ["zeroize"] }
+hex = "0.4.3"
+rand_chacha = "0.3.1"
+rand_core = "0.6.4"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+sha2 = "0.10.9"
+sha3 = "0.10.9"
+subtle = "2.6.1"
+thiserror = "2.0.20"
+zeroize = { version = "1.9.0", features = ["derive"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"

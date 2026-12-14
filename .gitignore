@@ -1,0 +1,22 @@
+# Rust build artifacts
+target/
+
+# Go binaries and test outputs
+go/bin/
+*.out
+*.test
+
+# Generated compliance dossier & attestation export artifacts
+veriboot-dossier-*.html
+veriboot-dossier-*.md
+veriboot-fleet-*.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Preserve branding & portfolio media assets
+!assets/
+!*.jpg
